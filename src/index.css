@@ -1,0 +1,70 @@
+/* =========================
+   基本カラー・共通設定
+========================= */
+
+:root {
+  font-family: "Noto Sans JP", "Segoe UI", sans-serif;
+
+  color: #333333;
+  background: #f7f8fa;
+
+  /* ライトモードのカラー */
+  --color-primary: #52796f;
+  --color-primary-light: #e8f0ed;
+
+  --color-background: #f7f8fa;
+  --color-surface: #ffffff;
+
+  --color-text: #333333;
+  --color-text-sub: #777777;
+
+  --color-border: #e5e7eb;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* =========================
+   全体設定
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* =========================
+   Reactの表示領域
+========================= */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* =========================
+   基本要素
+========================= */
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

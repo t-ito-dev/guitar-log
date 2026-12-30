@@ -298,6 +298,187 @@
   background: var(--color-primary-light);
 }
 
+/* 記録画面 */
+
+.record-page {
+  max-width: 800px;
+}
+
+.record-form-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.record-form-section h2 {
+  font-size: 18px;
+  margin: 0 0 20px;
+}
+
+/* 記録方法の切り替え */
+
+.record-mode-switch {
+  display: flex;
+  background: var(--color-background);
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.record-mode-switch button {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-sub);
+}
+
+.record-mode-switch button.selected {
+  background: var(--color-primary);
+  color: white;
+}
+
+/* 時間入力 */
+
+.time-inputs {
+  display: flex;
+  gap: 16px;
+}
+
+.time-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.time-input-group input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 8px;
+  text-align: center;
+  font-size: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.time-input-group span {
+  color: var(--color-text-sub);
+  white-space: nowrap;
+}
+
+.form-description {
+  font-size: 13px;
+  color: var(--color-text-sub);
+  margin-bottom: 0;
+}
+
+/* タイマー表示 */
+
+.timer-display {
+  font-size: 48px;
+  font-weight: bold;
+  text-align: center;
+  padding: 24px;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 楽曲選択・メモ */
+
+.record-input,
+.record-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.record-textarea {
+  resize: vertical;
+}
+
+.add-song-button {
+  margin-top: 12px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-primary);
+}
+
+/* 記録ボタン */
+
+.record-submit-button {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+@media (max-width: 480px) {
+  .record-form-section {
+    padding: 16px;
+  }
+
+  .time-inputs {
+    gap: 8px;
+  }
+
+  .time-input-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .time-input-group span {
+    text-align: center;
+  }
+}
+
+/* 楽曲登録フォーム */
+
+.song-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.song-form h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.song-form label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.song-form .record-submit-button {
+  margin-top: 8px;
+}
+
+.song-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
 /* =========================
    スマートフォン対応
 ========================= */
@@ -327,7 +508,8 @@
     padding: 8px 2px;
     text-align: center;
     font-size: 12px;
-  
+  }
+
   .stats-grid {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -345,7 +527,6 @@
 
   .record-button {
     width: 100%;
-  }
   }
 
   .calendar-section {

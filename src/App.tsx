@@ -1,12 +1,19 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 type Page = 'ホーム' | '記録' | '履歴' | '統計' | '設定'
-type RecordMode = 'manual'|'timer'
+type RecordMode = 'manual' | 'timer'
 type Song = {
   id: number
   title: string
   artist: string
+  memo: string
+}
+type PracticeSession = {
+  id: number
+  practicedAt: Date
+  durationSeconds: number
+  songId: number
   memo: string
 }
 
@@ -18,7 +25,7 @@ function App() {
   const [minutes, setMinutes] = useState('')
   const [seconds, setSeconds] = useState('')
   const [recordMessage, setRecordMessage] = useState('')
-  const [songs,setSongs] = useState<Song[]>([
+  const [songs, setSongs] = useState<Song[]>([
     {
       id: 1,
       title: 'Just the Two of Us',
@@ -26,11 +33,34 @@ function App() {
       memo: '',
     },
   ])
-  const [selectedSongId,setSelectedSongId] = useState('')
-  const [showAddSong,setShowAddSong] = useState(false)
+  const [selectedSongId, setSelectedSongId] = useState('')
+  const [showAddSong, setShowAddSong] = useState(false)
   const [newSongTitle, setNewSongTitle] = useState('')
   const [newSongArtist, setNewSongArtist] = useState('')
   const [newSongMemo, setNewSongMemo] = useState('')
+  const [practiceSessions, setPracticeSessions] = useState<PracticeSession[]>([])
+  const [practiceMemo, setPracticeMemo] = useState('')
+  const [completedSession, setCompletedSession] = useState<PracticeSession | null>(null)
+  const [timerElapsedSeconds, setTimerElapsedSeconds] = useState(0)
+  const [timerBaseSeconds, setTimerBaseSeconds] = useState(0)
+  const [timerStartedAt, setTimerStartedAt] = useState<number | null>(null)
+  const [timerIsRunning, setTimerIsRunning] = useState(false)
+
+  useEffect(() => {
+    if (!timerIsRunning || timerStartedAt === null) {
+      return
+    }
+
+    const intervalId = setInterval(() => {
+      const elapsed = Math.floor(
+        (Date.now() - timerStartedAt) / 1000
+      )
+
+      setTimerElapsedSeconds(timerBaseSeconds + elapsed)
+    }, 200)
+
+    return () => clearInterval(intervalId)
+  }, [timerIsRunning, timerStartedAt, timerBaseSeconds])
 
   const today = new Date()
   const year = today.getFullYear()
@@ -54,6 +84,7 @@ function App() {
     const m = Number(minutes || 0)
     const s = Number(seconds || 0)
 
+    // 時間の入力チェック
     if (
       !Number.isInteger(h) ||
       !Number.isInteger(m) ||
@@ -73,14 +104,115 @@ function App() {
       return
     }
 
-    setRecordMessage(
-      `${h}時間${m}分${s}秒（合計${totalSeconds}秒）を入力しました。`
+    // 楽曲の選択チェック
+    if (!selectedSongId) {
+      setRecordMessage('練習した曲を選択してください。')
+      return
+    }
+
+    const selectedSong = songs.find(
+      (song) => song.id === Number(selectedSongId)
     )
+
+    if (!selectedSong) {
+      setRecordMessage('選択した曲が見つかりません。')
+      return
+    }
+
+    // 練習記録を作成
+    const newSession: PracticeSession = {
+      id: Date.now(),
+      practicedAt: new Date(),
+      durationSeconds: totalSeconds,
+      songId: selectedSong.id,
+      memo: practiceMemo.trim(),
+    }
+
+    // 練習記録一覧に追加
+    setPracticeSessions((prev) => [...prev, newSession])
+
+    // 完了メッセージ
+    setCompletedSession(newSession)
+    setRecordMessage('')
 
     // 入力欄をリセット
     setHours('')
     setMinutes('')
     setSeconds('')
+    setPracticeMemo('')
+  }
+
+  const handleTimerStart = () => {
+    setTimerStartedAt(Date.now())
+    setTimerIsRunning(true)
+  }
+
+  const handleTimerPause = () => {
+    if (timerStartedAt === null) return
+
+    const elapsed = Math.floor(
+      (Date.now() - timerStartedAt) / 1000
+    )
+
+    setTimerBaseSeconds(timerBaseSeconds + elapsed)
+    setTimerElapsedSeconds(timerBaseSeconds + elapsed)
+    setTimerIsRunning(false)
+    setTimerStartedAt(null)
+  }
+
+  const handleTimerResume = () => {
+    setTimerStartedAt(Date.now())
+    setTimerIsRunning(true)
+  }
+
+  const handleTimerReset = () => {
+    setTimerElapsedSeconds(0)
+    setTimerBaseSeconds(0)
+    setTimerStartedAt(null)
+    setTimerIsRunning(false)
+  }
+
+  const handleTimerFinish = () => {
+    let finalSeconds = timerElapsedSeconds
+
+    if (timerIsRunning && timerStartedAt !== null) {
+      finalSeconds = timerBaseSeconds +
+        Math.floor((Date.now() - timerStartedAt) / 1000)
+    }
+
+    if (finalSeconds === 0) {
+      setRecordMessage('1秒以上練習してから終了してください。')
+      return
+    }
+
+    if (!selectedSongId) {
+      setRecordMessage('練習した曲を選択してください。')
+      return
+    }
+
+    const selectedSong = songs.find(
+      (song) => song.id === Number(selectedSongId)
+    )
+
+    if (!selectedSong) {
+      setRecordMessage('選択した曲が見つかりません。')
+      return
+    }
+
+    const newSession: PracticeSession = {
+      id: Date.now(),
+      practicedAt: new Date(),
+      durationSeconds: finalSeconds,
+      songId: selectedSong.id,
+      memo: practiceMemo.trim(),
+    }
+
+    setPracticeSessions((prev) => [...prev, newSession])
+    setCompletedSession(newSession)
+    setRecordMessage('')
+
+    handleTimerReset()
+    setPracticeMemo('')
   }
 
   const handleAddSong = () => {
@@ -97,7 +229,7 @@ function App() {
       memo: newSongMemo.trim(),
     }
 
-    setSongs([...songs,newSong])
+    setSongs([...songs, newSong])
     setSelectedSongId(String(newId))
 
     setNewSongTitle('')
@@ -220,7 +352,7 @@ function App() {
             </>
           )}
 
-                    {currentPage === '記録' && (
+          {currentPage === '記録' && (
             <div className="record-page">
               <div className="home-heading">
                 <h1 className="page-title">練習を記録</h1>
@@ -256,53 +388,92 @@ function App() {
                   <div className="time-inputs">
                     <div className="time-input-group">
                       <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      placeholder="0"
-                      value={hours}
-                      onChange={(e) => {
-                        setHours(e.target.value)
-                        setRecordMessage('')
-                      }}
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="0"
+                        value={hours}
+                        onChange={(e) => {
+                          setHours(e.target.value)
+                          setRecordMessage('')
+                        }}
                       />
                       <span>時間</span>
                     </div>
 
                     <div className="time-input-group">
                       <input
-                      type="number"
-                      min="0"
-                      max="59"
-                      step="1"
-                      placeholder="0"
-                      value={minutes}
-                      onChange={(e) => {
-                        setMinutes(e.target.value)
-                        setRecordMessage('')
-                      }}
+                        type="number"
+                        min="0"
+                        max="59"
+                        step="1"
+                        placeholder="0"
+                        value={minutes}
+                        onChange={(e) => {
+                          setMinutes(e.target.value)
+                          setRecordMessage('')
+                        }}
                       />
                       <span>分</span>
                     </div>
 
                     <div className="time-input-group">
                       <input
-                      type="number"
-                      min="0"
-                      max="59"
-                      step="1" 
-                      placeholder="0"
-                      value={seconds}
-                      onChange={(e) => {
-                        setSeconds(e.target.value)
-                        setRecordMessage('')
-                      }}
+                        type="number"
+                        min="0"
+                        max="59"
+                        step="1"
+                        placeholder="0"
+                        value={seconds}
+                        onChange={(e) => {
+                          setSeconds(e.target.value)
+                          setRecordMessage('')
+                        }}
                       />
                       <span>秒</span>
                     </div>
                   </div>
                 ) : (
-                  <div className="timer-display">00:00:00</div>
+                  <div className="timer-container">
+                    <div className="timer-display">
+                      {String(Math.floor(timerElapsedSeconds / 3600)).padStart(2, '0')}:
+                      {String(Math.floor((timerElapsedSeconds % 3600) / 60)).padStart(2, '0')}:
+                      {String(timerElapsedSeconds % 60).padStart(2, '0')}
+                    </div>
+
+                    <div className="timer-controls">
+                      {!timerIsRunning && timerElapsedSeconds === 0 && (
+                        <button onClick={handleTimerStart}>
+                          開始
+                        </button>
+                      )}
+
+                      {timerIsRunning && (
+                        <button onClick={handleTimerPause}>
+                          一時停止
+                        </button>
+                      )}
+
+                      {!timerIsRunning && timerElapsedSeconds > 0 && (
+                        <button onClick={handleTimerResume}>
+                          再開
+                        </button>
+                      )}
+
+                      {timerElapsedSeconds > 0 && (
+                        <button onClick={handleTimerReset}>
+                          リセット
+                        </button>
+                      )}
+
+                      {timerElapsedSeconds > 0 && (
+                        <button onClick={handleTimerFinish}>
+                          終了して記録
+                        </button>
+                      )}
+
+                    </div>
+                  </div>
                 )}
               </section>
 
@@ -310,9 +481,9 @@ function App() {
                 <h2>練習した曲</h2>
 
                 <select
-                className="record-input"
-                value={selectedSongId}
-                onChange={(e) => setSelectedSongId(e.target.value)}
+                  className="record-input"
+                  value={selectedSongId}
+                  onChange={(e) => setSelectedSongId(e.target.value)}
                 >
                   <option value="" disabled>曲を選択してください</option>
 
@@ -326,8 +497,8 @@ function App() {
                 <button
                   className="add-song-button"
                   onClick={() => setShowAddSong(!showAddSong)}
-                  >
-                    {showAddSong ? '登録フォームを閉じる' : '＋ 新しい曲を登録'}
+                >
+                  {showAddSong ? '登録フォームを閉じる' : '＋ 新しい曲を登録'}
                 </button>
 
                 {showAddSong && (
@@ -345,22 +516,22 @@ function App() {
 
                     <label>アーティスト名</label>
                     <input
-                    className="record-input"
-                    type="text"
-                    placeholder="アーティスト名を入力"
-                    value={newSongArtist}
-                    onChange={(e) => setNewSongArtist(e.target.value)}
+                      className="record-input"
+                      type="text"
+                      placeholder="アーティスト名を入力"
+                      value={newSongArtist}
+                      onChange={(e) => setNewSongArtist(e.target.value)}
                     />
 
                     <label>メモ</label>
                     <input
-                    className="record-input"
-                    type="text"
-                    placeholder="アーティスト名を入力"
-                    value={newSongMemo}
-                    onChange={(e) => setNewSongArtist(e.target.value)}
+                      className="record-input"
+                      type="text"
+                      placeholder="曲についてのメモ"
+                      value={newSongMemo}
+                      onChange={(e) => setNewSongMemo(e.target.value)}
                     />
-                    
+
                     <button
                       className='record-submit-button'
                       onClick={handleAddSong}
@@ -378,20 +549,117 @@ function App() {
                   className="record-textarea"
                   rows={4}
                   placeholder="今日の練習内容や気づいたこと..."
+                  value={practiceMemo}
+                  onChange={(e) => setPracticeMemo(e.target.value)}
                 />
               </section>
 
-                <button
+              <button
                 className="record-submit-button"
                 onClick={handleManualRecord}
                 disabled={recordMode === 'timer'}
-                >
-                  練習を記録する
-                </button>
+              >
+                練習を記録する
+              </button>
 
-                {recordMessage && (
-                  <p>{recordMessage}</p>
-                )}
+              {recordMessage && (
+                <p>{recordMessage}</p>
+              )}
+
+              {/* 記録完了モーダル */}
+              {completedSession && (
+                <div className="modal-overlay">
+                  <div className="completion-modal">
+                    <h2>練習記録が完了しました</h2>
+
+                    <div className="completion-icon">✓</div>
+
+                    {(() => {
+                      const song = songs.find(
+                        (item) => item.id === completedSession.songId
+                      )
+
+                      const h = Math.floor(
+                        completedSession.durationSeconds / 3600
+                      )
+                      const m = Math.floor(
+                        (completedSession.durationSeconds % 3600) / 60
+                      )
+                      const s = completedSession.durationSeconds % 60
+
+                      return (
+                        <>
+                          <h3>{song?.title ?? '不明な曲'}</h3>
+                          <p>{song?.artist ?? ''}</p>
+
+                          <div className="completion-details">
+                            <p>
+                              <strong>練習時間</strong>
+                              <span>{h}時間{m}分{s}秒</span>
+                            </p>
+
+                            {completedSession.memo && (
+                              <p>
+                                <strong>メモ</strong>
+                                <span>{completedSession.memo}</span>
+                              </p>
+                            )}
+                          </div>
+                        </>
+                      )
+                    })()}
+
+                    <button
+                      className="record-submit-button"
+                      onClick={() => setCompletedSession(null)}
+                    >
+                      閉じる
+                    </button>
+                  </div>
+                </div>
+              )}
+
+
+
+              {practiceSessions.length > 0 && (
+                <section className="record-form-section">
+                  <h2>今回の練習記録</h2>
+
+                  {practiceSessions.map((session) => {
+                    const song = songs.find(
+                      (item) => item.id === session.songId
+                    )
+
+                    const h = Math.floor(session.durationSeconds / 3600)
+                    const m = Math.floor((session.durationSeconds % 3600) / 60)
+                    const s = session.durationSeconds % 60
+
+                    return (
+                      <div key={session.id} className="session-item">
+                        <h3>{song?.title ?? '不明な曲'}</h3>
+
+                        <p>{song?.artist ?? ''}</p>
+
+                        <p>
+                          練習時間：{h}時間{m}分{s}秒
+                        </p>
+
+                        {session.memo && (
+                          <p>メモ：{session.memo}</p>
+                        )}
+
+                        <p className="session-date">
+                          {session.practicedAt.toLocaleString('ja-JP')}
+                        </p>
+                      </div>
+                    )
+                  })}
+                </section>
+              )}
+
+              {recordMessage && (
+                <p>{recordMessage}</p>
+              )}
             </div>
           )}
 

@@ -478,6 +478,112 @@
   cursor: not-allowed;
 }
 
+/* 練習記録一覧 */
+
+.session-item {
+  padding: 16px;
+  margin-top: 12px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.session-item h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+
+.session-item p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.session-date {
+  color: var(--color-text-sub);
+  font-size: 12px !important;
+}
+
+/* =========================
+   練習記録完了モーダル
+========================= */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.completion-modal {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+}
+
+.completion-modal h2 {
+  font-size: 20px;
+  margin: 0 0 20px;
+}
+
+.completion-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.completion-modal h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.completion-modal > p {
+  margin: 0 0 20px;
+  color: var(--color-text-sub);
+  font-size: 14px;
+}
+
+.completion-details {
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background: var(--color-background);
+  text-align: left;
+}
+
+.completion-details p {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+
+.completion-details p:last-child {
+  margin-bottom: 0;
+}
+
+.completion-details strong {
+  color: var(--color-text-sub);
+  font-size: 12px;
+}
+
 
 /* =========================
    スマートフォン対応

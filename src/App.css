@@ -388,6 +388,73 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* タイマー全体 */
+
+.timer-container {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+/* タイマー操作ボタン */
+
+.timer-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.timer-button {
+  padding: 12px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.timer-button:hover {
+  opacity: 0.85;
+}
+
+.timer-button:active {
+  transform: scale(0.97);
+}
+
+/* 開始・再開 */
+
+.timer-start {
+  background: var(--accent);
+  color: gray;
+}
+
+/* 一時停止 */
+
+.timer-pause {
+  background: var(--color-border);
+  color: var(--color-text);
+}
+
+/* リセット */
+
+.timer-reset {
+  background: var(--color-background);
+  color: var(--color-text-sub);
+  border: 1px solid var(--color-border);
+}
+
+/* 終了して記録 */
+
+.timer-finish {
+  background: var(--accent);
+  color: white;
+}
+
 /* 楽曲選択・メモ */
 
 .record-input,
@@ -553,7 +620,7 @@
   font-size: 18px;
 }
 
-.completion-modal > p {
+.completion-modal>p {
   margin: 0 0 20px;
   color: var(--color-text-sub);
   font-size: 14px;
@@ -645,5 +712,41 @@
 
   .calendar-day {
     font-size: 12px;
+  }
+
+  /* タイマー表示 */
+  .timer-container {
+    padding: 16px;
+  }
+
+  .timer-display {
+    font-size: 36px;
+    padding: 20px 8px;
+  }
+
+  /* タイマーボタン */
+  .timer-controls {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .timer-button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  /* 手動入力 */
+  .time-inputs {
+    gap: 8px;
+  }
+
+  .time-input-group {
+    gap: 4px;
+  }
+
+  .time-input-group input {
+    font-size: 18px;
+    padding: 12px 4px;
   }
 }

@@ -1,21 +1,16 @@
 import { useState, useEffect } from 'react'
+import type { Song, PracticeSession } from './db/database'
+import {
+  getSongs,
+  getPracticeSessions,
+  saveSong,
+  savePracticeSession,
+} from './db/database'
 import './App.css'
 
 type Page = 'ホーム' | '記録' | '履歴' | '統計' | '設定'
 type RecordMode = 'manual' | 'timer'
-type Song = {
-  id: number
-  title: string
-  artist: string
-  memo: string
-}
-type PracticeSession = {
-  id: number
-  practicedAt: Date
-  durationSeconds: number
-  songId: number
-  memo: string
-}
+
 
 function App() {
   const [isDark, setIsDark] = useState(false)
@@ -25,14 +20,7 @@ function App() {
   const [minutes, setMinutes] = useState('')
   const [seconds, setSeconds] = useState('')
   const [recordMessage, setRecordMessage] = useState('')
-  const [songs, setSongs] = useState<Song[]>([
-    {
-      id: 1,
-      title: 'Just the Two of Us',
-      artist: 'Grover Washington Jr.',
-      memo: '',
-    },
-  ])
+  const [songs, setSongs] = useState<Song[]>([])
   const [selectedSongId, setSelectedSongId] = useState('')
   const [showAddSong, setShowAddSong] = useState(false)
   const [newSongTitle, setNewSongTitle] = useState('')
@@ -62,6 +50,39 @@ function App() {
     return () => clearInterval(intervalId)
   }, [timerIsRunning, timerStartedAt, timerBaseSeconds])
 
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        // 保存済みの楽曲を取得
+        const savedSongs = await getSongs()
+
+        if (savedSongs.length > 0) {
+          setSongs(savedSongs)
+        } else {
+          // 初回起動時のみ初期楽曲を登録
+          const initialSong: Song = {
+            id: 1,
+            title: 'Just the Two of Us',
+            artist: 'Grover Washington Jr.',
+            memo: '',
+          }
+
+          await saveSong(initialSong)
+          setSongs([initialSong])
+        }
+
+        // 保存済みの練習記録を取得
+        const savedSessions = await getPracticeSessions()
+        setPracticeSessions(savedSessions)
+
+      } catch (error) {
+        console.error('データの読み込みに失敗しました:', error)
+      }
+    }
+
+    loadData()
+  }, [])
+
   const today = new Date()
   const year = today.getFullYear()
   const month = today.getMonth()
@@ -79,7 +100,7 @@ function App() {
     setIsDark(!isDark)
   }
 
-  const handleManualRecord = () => {
+  const handleManualRecord = async () => {
     const h = Number(hours || 0)
     const m = Number(minutes || 0)
     const s = Number(seconds || 0)
@@ -129,6 +150,7 @@ function App() {
     }
 
     // 練習記録一覧に追加
+    await savePracticeSession(newSession)
     setPracticeSessions((prev) => [...prev, newSession])
 
     // 完了メッセージ
@@ -172,7 +194,7 @@ function App() {
     setTimerIsRunning(false)
   }
 
-  const handleTimerFinish = () => {
+  const handleTimerFinish = async () => {
     let finalSeconds = timerElapsedSeconds
 
     if (timerIsRunning && timerStartedAt !== null) {
@@ -207,6 +229,7 @@ function App() {
       memo: practiceMemo.trim(),
     }
 
+    await savePracticeSession(newSession)
     setPracticeSessions((prev) => [...prev, newSession])
     setCompletedSession(newSession)
     setRecordMessage('')
@@ -215,7 +238,7 @@ function App() {
     setPracticeMemo('')
   }
 
-  const handleAddSong = () => {
+  const handleAddSong = async () => {
     if (!newSongTitle.trim() || !newSongArtist.trim()) {
       return
     }
@@ -229,6 +252,7 @@ function App() {
       memo: newSongMemo.trim(),
     }
 
+    await saveSong(newSong)
     setSongs([...songs, newSong])
     setSelectedSongId(String(newId))
 
@@ -443,35 +467,49 @@ function App() {
 
                     <div className="timer-controls">
                       {!timerIsRunning && timerElapsedSeconds === 0 && (
-                        <button onClick={handleTimerStart}>
+                        <button
+                          className="timer-button timer-start"
+                          onClick={handleTimerStart}
+                        >
                           開始
                         </button>
                       )}
 
                       {timerIsRunning && (
-                        <button onClick={handleTimerPause}>
+                        <button
+                          className="timer-button timer-pause"
+                          onClick={handleTimerPause}
+                        >
                           一時停止
                         </button>
                       )}
 
                       {!timerIsRunning && timerElapsedSeconds > 0 && (
-                        <button onClick={handleTimerResume}>
+                        <button
+                          className="timer-button timer-start"
+                          onClick={handleTimerResume}
+                        >
                           再開
                         </button>
                       )}
 
                       {timerElapsedSeconds > 0 && (
-                        <button onClick={handleTimerReset}>
-                          リセット
-                        </button>
-                      )}
+                        <>
+                          <button
+                            className="timer-button timer-reset"
+                            onClick={handleTimerReset}
+                          >
+                            リセット
+                          </button>
 
-                      {timerElapsedSeconds > 0 && (
-                        <button onClick={handleTimerFinish}>
-                          終了して記録
-                        </button>
+                          <button
+                            className="timer-button timer-finish"
+                            onClick={handleTimerFinish}
+                          >
+                            終了して記録
+                          </button>
+                        </>
                       )}
-
                     </div>
                   </div>
                 )}

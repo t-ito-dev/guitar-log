@@ -662,6 +662,12 @@
     padding-bottom: 64px;
   }
 
+  /* ヘッダー */
+  .app-header {
+    height: 56px;
+    padding: 0 16px;
+  }
+
   .sidebar {
     position: fixed;
     bottom: 0;
@@ -677,10 +683,16 @@
     z-index: 10;
   }
 
+  /* ナビゲーションボタン */
   .nav-item {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    min-height: 48px;
     padding: 8px 2px;
     text-align: center;
     font-size: 12px;
+    white-space: nowrap;
   }
 
   .stats-grid {
@@ -748,5 +760,30 @@
   .time-input-group input {
     font-size: 18px;
     padding: 12px 4px;
+  }
+
+  /* 記録画面 */
+  .record-page {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .record-form-section {
+    box-sizing: border-box;
+  }
+
+  /* メインコンテンツ */
+  .app-main {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px 16px;
+  }
+
+  /* ページ見出し */
+  .home-heading {
+    margin-left: 16px;
+    margin-right: 16px;
+    margin-bottom: 24px;
   }
 }
